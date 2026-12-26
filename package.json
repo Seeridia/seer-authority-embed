@@ -1,0 +1,44 @@
+{
+  "name": "@seeridia/authority-embed",
+  "version": "0.1.0",
+  "description": "Embedded SEER Authority login for sites with a same-origin OIDC backend",
+  "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./flower.svg": "./dist/flower.svg"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build.mjs",
+    "prepack": "npm run build",
+    "lint": "biome check .",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "verify": "npm run lint && npm test && npm pack --dry-run --ignore-scripts"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seeridia/seer-authority-embed.git"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
+  }
+}
