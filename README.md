@@ -1,15 +1,34 @@
 # @seeridia/authority-embed
 
-把 SEER 登录嵌入已有站点的同源页面。支持原生浏览器、React 和 Vue，运行时无框架依赖。认证仍在顶层授权窗口内完成。站点需要有自己的 OIDC 后端，继续验证身份、准入及会话。
+本仓库保留 [v0.1.0 弹窗 SDK](https://github.com/Seeridia/seer-authority-embed/releases/tag/v0.1.0) 的历史用法。新接入请使用 [SEER 官方 SDK](https://github.com/Seeridia/seer-sdk) 和 [SEER Authority](https://github.com/Seeridia/seer-authority)。
 
-## 安装与挂载
+## 迁移到官方 SDK
+
+**旧版 popup 与同页登录不能直接替换。** 旧组件只把按钮挂在原页面，认证在顶层弹窗完成，使用 `seer_popup`、`sendPopupResult` 和宿主的 `verify`。新版 `embedded` 使用独立 HTTPS 来源的 iframe，并通过同源后端确认会话。只改包名或登录模式无法迁移回调协议。
+
+1. 使用 [`@seeridia/authority`](https://github.com/Seeridia/seer-sdk/tree/main/packages/browser) 和匹配的 [`@seeridia/authority-server`](https://github.com/Seeridia/seer-sdk/tree/main/packages/server)，或按[宿主协议](https://github.com/Seeridia/seer-sdk/blob/main/contracts/host.md)实现同源 `/auth` 路由。若仍需要弹窗，可参考 [Blog 的 popup 示例](https://github.com/Seeridia/seer-sdk/tree/main/examples/blog)。
+2. 同页登录需要 Authority v0.2.0 和前后端 SDK 0.2.0 或更高版本。登记父页面来源与完整回调地址，应用后端的 `SEER_FRAME_ORIGIN` 只填所选登录框来源。私网应用选私网登录框。
+3. 在测试环境核对取消、拒绝和换号。登录完成后，只有 `/auth/session` 返回 `authenticated` 才恢复操作。保留原有的后端准入和业务授权检查。
+
+例如，接好新版后端后，可在含 `<div id="login"></div>` 的页面使用以下代码。
+
+```js
+import { mountSignIn } from '@seeridia/authority'
+import '@seeridia/authority/style.css'
+
+const login = mountSignIn(document.getElementById('login'), { mode: 'embedded' })
+// 页面卸载时调用 login.dispose()
+```
+
+[中文同页登录指南](https://authority-docs.seeridia.top/embedded/) · [Embedded sign-in guide](https://authority-docs.seeridia.top/en/embedded/) · [框架示例](https://github.com/Seeridia/seer-sdk/tree/main/examples)
+
+## 旧版 v0.1.0 安装与挂载
 
 使用 GitHub Releases 发布的版本归档，在接入项目执行以下命令。使用 pnpm 时将 `npm install` 换成 `pnpm add`。Node 回调助手也属于此包，请保留生产依赖并提交包管理器的锁文件。
 
 ```sh
 npm install https://github.com/Seeridia/seer-authority-embed/releases/download/v0.1.0/seeridia-authority-embed-0.1.0.tgz
 ```
-
 
 先在站点放一个空容器 `<div id="login"></div>`，在客户端渲染后挂载。示例中的登录路径、会话端点及响应字段由接入方提供。
 
